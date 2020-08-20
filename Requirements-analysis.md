@@ -1,0 +1,1 @@
+The following document is an analysis of the code on last commit (https://github.com/raaaahman/notification-center/commit/af086175c661586f691947886a519f8b550a6f5d) against the version 1 of the WP Notify requirements document: https://docs.google.com/document/d/1SoIaFqXkXiVzq5mizbZQafMfL36bD0WKj8iwYM823MI/edit#heading=h.5sf8tgrl372a
