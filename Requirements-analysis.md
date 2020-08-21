@@ -41,6 +41,8 @@ This would also ease the changes if our cases evolve during the project life-cyc
 wp_notify( $recipients, $message )
 ```
 
+![The procedural API calls to the aggregate notification factory, that allows plugins to register their own notification factories](images/factory_class.png)
+
 5.3.C: My guess is that this function is intended to use a `WPNotify_Factory` behind the scenes, or more precisely, the `WPNotify_AggregateFactory`, that may allow each plugin to registers its own `WPNotify_Factory` to tailor the notification creation to its needs, or just to identify its own notifications.
 
 ## Persistence
