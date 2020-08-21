@@ -28,3 +28,27 @@ This would also ease the changes if our cases evolve during the project life-cyc
 - 5.1.D: This could be done by creating a persistence layer for recipients, but is out of the scope of this code. The sender information could be a factor to select these different notifications, but:
 	+ It is [hardcoded](https://github.com/schlessera/notification-center/blob/af086175c661586f691947886a519f8b550a6f5d/includes/Factory.php#L43) in the current state of the code.
 	+ It will require plugins and theme authors to play 'by-the-book' and registers their own senders.
+
+## Two levels of API
+
+5.3.A: The [draft for the (unimplemented) API](https://github.com/schlessera/notification-center/blob/master/docs/internal-api.md) defines a very easy to use interface for entry-level programmers:
+
+```php
+/**
+ * @param int|string|array|WPNotify_Recipient $recipients can be a user ID, a role string, an array of user IDs or role strings, or an instance of an object implementing the WP_Notification_Recipient interface.
+ * @param string|WPNotify_Message $message can be string or an instance of an object implementing the WP_Notification_Message interface.
+ **/
+wp_notify( $recipients, $message )
+```
+
+5.3.C: My guess is that this function is intended to use a `WPNotify_Factory` behind the scenes, or more precisely, the `WPNotify_AggregateFactory`, that may allow each plugin to registers its own `WPNotify_Factory` to tailor the notification creation to its needs, or just to identify its own notifications.
+
+## Persistence
+
+4.2 Backend C: The [WPNotify_NotificationRepository](https://github.com/schlessera/notification-center/blob/master/includes/persistence/NotificationRepository.php) defines an interface to implement the different persistence mechanism, although it is unclear how it should be plugged to the system at the moment.
+
+## Going Further
+
+5.1.E: Stresses the importance of including a **background queue** to decouple the sending of notification to the processing of frontend requests, although no abstraction for this matter have been drafted so far.
+
+Maybe we should define and include the concept of **channel** like mentioned in 4.2 Backend D, 5.1.D and 5.1.E ?
