@@ -54,3 +54,53 @@ wp_notify( $recipients, $message )
 5.1.E: Stresses the importance of including a **background queue** to decouple the sending of notification to the processing of frontend requests, although no abstraction for this matter have been drafted so far.
 
 Maybe we should define and include the concept of **channel** like mentioned in 4.2 Backend D, 5.1.D and 5.1.E ?
+
+## August 24, 2020 talk notes:
+
+schlessera:
+
+> In terms of the notification API and implementation the presence (or not) of a Background queue should be transparent and irrelevant. 
+> As there are interface at all the major code intersection, a background queue should be easy to interject anywhere needed in the form of a Decorator.
+> Note that a background queue is nothing more than a specialized cache, and should not have any direct impact on the business logic.
+
+raaaahman:
+
+>  I see you [schlessera] wrote an interface for the persistence layer (Repository), but I'm failing to get how it connects to the rest of the components.
+
+schlessera:
+
+> The persistence layer should be replaceable, as any really large project will need to get away from an SQL database anyway.
+> So, while the default implementation of these interfaces would be using WPDB to store in the SQL database, for example, a more robust implementation could be added on larger sites using a specialized message queue like Redis or similar.
+> Keep in mind that these interfaces leave it open for the actual storage to not only be moved in space (on a different server) but also in time (stored for later processing by a different application).
+
+schlessera: 
+
+> So the current architecture is really modeled in such a way that all the business domain concepts are present, but implementation details like persistence and background queues should not appear in that business domain.
+> That's why you use interfaces then, so that you can decorate at as many layers as you want, and the system still just uses whatever it receives and it just works.
+
+raaaahman:
+
+> I'm not sure I've guessed your intention correctly behind the AggregateFactory
+
+schlessera:
+
+> The reason why it is an AggregateFactory is so that you can register additional factories (from within plugins) that add completely new types of notifications that the Core implementation doesn't know about, but still needs to be able to instantiate.
+
+aristath:
+
+> I think the code that schlessera wrote is architecturally a great starting point for us to build on. I had my concerns regarding the way it is structured. It felt a bit out of place with the rest of the WP code, but after discussing it in this channel this week, realized that it's the right move. WP should start using a better structure, and the fact that we've been doing things a certain way for a decade doesn't mean we should keep on doing the same things. It feels too good to be in WP, but I guess WP should just get better
+> It is complex code, and I admit I had to go back and forth in files in order to understand the data path and implementation, but that's for good reason. It's versatile and will cover all our needs.
+
+schlessera:
+
+> You should keep the following in mind:
+> You can solve simple problems properly with a complex solution... but you cannot solve complex problems properly with a simple solution.
+
+schlessera:
+
+> So, as this is a problem that is inherently complex, trying to build a simplistic solution so that the DX is easy is the wrong way and leads to a lot of pain.
+> So we need a complex solution to do it properly. But a complex solution does not need to always be used at full complexity.
+
+folletto:
+
+> As a sidenote: we can always provide a simple API, on top of the more structured one. Layers can work super well.
